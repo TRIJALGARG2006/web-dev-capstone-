@@ -1,0 +1,446 @@
+{
+  "info": {
+    "name": "HookForge — Complete Capstone Demo (Trijal Garg - 2501010072)",
+    "_postman_id": "b1f6c530-8f2a-4c3e-9a4b-250101007200",
+    "description": "End-to-end Postman demo collection for HookForge Distributed Webhook Delivery Platform. Execute requests in order: test scripts automatically populate jwtToken, projectId, apiKey, endpointId, endpointSecret, eventId, deliveryId, and deadLetterId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. System Health & Node.js Diagnostics",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Readiness Probe",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/ready"
+          }
+        },
+        {
+          "name": "Runtime Diagnostics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/diagnostics"
+          }
+        },
+        {
+          "name": "Metadata Catalog (Collections)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/meta/collections"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Auth & RBAC",
+      "item": [
+        {
+          "name": "Register Developer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) pm.environment.set('jwtToken', json.data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Sharma\",\n  \"email\": \"alex.sharma99@gmail.com\",\n  \"password\": \"HookForge#2026\",\n  \"role\": \"developer\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.token) pm.environment.set('jwtToken', json.data.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex.sharma99@gmail.com\",\n  \"password\": \"HookForge#2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Projects & API Keys",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.project?.id) pm.environment.set('projectId', json.data.project.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"FinPay Checkout\",\n  \"description\": \"Production billing and order webhooks\",\n  \"environment\": \"development\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Create API Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.rawKey) pm.environment.set('apiKey', json.data.rawKey);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend Ingestion Key\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/api-keys"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Webhook Endpoints, Secrets & Retry Policy",
+      "item": [
+        {
+          "name": "Create Retry Policy (Fast Demo Schedule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.policy?.id) pm.environment.set('retryPolicyId', json.data.policy.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Fast Policy\",\n  \"isDefault\": true,\n  \"maxAttempts\": 3,\n  \"backoffSeconds\": [0, 1, 2],\n  \"jitterRatio\": 0.1\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/retry-policies"
+          }
+        },
+        {
+          "name": "Create Webhook Endpoint (Healthy 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.endpoint?.id) pm.environment.set('endpointId', json.data.endpoint.id);",
+                  "if (json?.data?.signingSecret) pm.environment.set('endpointSecret', json.data.signingSecret);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Local Receiver (200 OK)\",\n  \"url\": \"{{receiverUrl}}/webhook?mode=200\",\n  \"eventTypes\": [\"*\"],\n  \"circuitThreshold\": 3,\n  \"circuitCooldownMs\": 10000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/endpoints"
+          }
+        },
+        {
+          "name": "Send Synthetic Test Ping",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/v1/endpoints/{{endpointId}}/test"
+          }
+        },
+        {
+          "name": "Rotate Signing Secret (With 24h Grace Window)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.signingSecret) pm.environment.set('endpointSecret', json.data.signingSecret);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"graceHours\": 24 }" },
+            "url": "{{baseUrl}}/api/v1/endpoints/{{endpointId}}/rotate-secret"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Event Ingestion, Delivery & HMAC Verification",
+      "item": [
+        {
+          "name": "Ingest Event (POST /api/v1/events)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.event?.id) pm.environment.set('eventId', json.data.event.id);",
+                  "if (json?.data?.deliveries?.[0]?.id) pm.environment.set('deliveryId', json.data.deliveries[0].id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"payment.succeeded\",\n  \"idempotencyKey\": \"idem_demo_{{$timestamp}}\",\n  \"payload\": {\n    \"orderId\": \"ord_98765\",\n    \"amount\": 4999,\n    \"currency\": \"INR\",\n    \"customer\": \"Rahul Verma\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/events"
+          }
+        },
+        {
+          "name": "Inspect Delivery & Attempts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/deliveries/{{deliveryId}}"
+          }
+        },
+        {
+          "name": "Check Local Test Receiver Log",
+          "request": {
+            "method": "GET",
+            "url": "{{receiverUrl}}/events"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Failure Simulation, Circuit Breaker & DLQ Replay",
+      "item": [
+        {
+          "name": "Switch Endpoint to Simulate HTTP 400 (Permanent DLQ)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"{{receiverUrl}}/webhook?mode=400\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/endpoints/{{endpointId}}"
+          }
+        },
+        {
+          "name": "Ingest Event (Triggers Immediate DLQ + Circuit Failure)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"invoice.failed_test\",\n  \"payload\": { \"invoiceId\": \"inv_400_test\" }\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/events"
+          }
+        },
+        {
+          "name": "List Dead Letter Queue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "const pending = (json?.data?.items || []).find(i => i.status === 'PENDING_REPLAY');",
+                  "if (pending) pm.environment.set('deadLetterId', pending.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/dlq"
+          }
+        },
+        {
+          "name": "Inspect Endpoint Circuit Breaker State",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/endpoints/{{endpointId}}/circuit"
+          }
+        },
+        {
+          "name": "Restore Endpoint to Healthy 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"{{receiverUrl}}/webhook?mode=200\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/endpoints/{{endpointId}}"
+          }
+        },
+        {
+          "name": "Reset Circuit Breaker (if OPEN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/endpoints/{{endpointId}}/circuit/reset"
+          }
+        },
+        {
+          "name": "Replay Dead Letter Item (New Delivery ID)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/dlq/{{deadLetterId}}/replay"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Analytics, Audit Logs & AI RAG Assistant",
+      "item": [
+        {
+          "name": "Project Real-Time Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/analytics"
+          }
+        },
+        {
+          "name": "Project Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}/audit-logs"
+          }
+        },
+        {
+          "name": "Ask AI RAG Assistant (Troubleshoot Failure)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Why did my webhook delivery fail and how does the circuit breaker and DLQ replay work?\",\n  \"projectId\": \"{{projectId}}\",\n  \"endpointId\": \"{{endpointId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/ai/ask"
+          }
+        }
+      ]
+    }
+  ]
+}

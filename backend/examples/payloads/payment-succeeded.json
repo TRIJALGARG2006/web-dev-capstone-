@@ -1,0 +1,11 @@
+{
+  "type": "payment.succeeded",
+  "idempotencyKey": "idem_order_98765",
+  "payload": {
+    "orderId": "ord_98765",
+    "amount": 4999,
+    "currency": "INR",
+    "customerEmail": "buyer99@gmail.com",
+    "paymentMethod": "upi"
+  }
+}
